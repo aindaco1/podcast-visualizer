@@ -6,11 +6,12 @@ Release credentials exist only in the protected `release` environment.
 The workflow selects Xcode 26.3 explicitly so GitHub's older default Xcode does
 not change Swift concurrency behavior or the release build toolchain.
 
-The latest completed example is `v1.3.4` at commit
-`d8b721a5d0b4000262fcb75dd4b31adc213e5512`: exact-commit CI run
-`35932744777` and release run `35933710187` both succeeded on 2026-09-23.
-The [release record](releases/1.3.4.md) includes public artifact checks and the
-completed installed 1.3.3 to 1.3.4 updater and synthetic transcript acceptance.
+The latest completed example is `v1.3.8` at commit
+`62e75fcea31037304ee19dba4ade6b617c0a1c78`: exact-commit CI run
+`41787261150` and release run `41788744141` both succeeded. Publication completed
+on 2026-11-04. The [release record](releases/1.3.8.md) includes public artifact
+and provenance checks, synthetic speech/alignment acceptance, and the completed
+1.3.7 to 1.3.8 update and relaunch on an isolated test installation.
 
 Node, the Python/WhisperX environment, and bundled diarization weights are
 intentionally excluded from Git. Required `main` CI restores the offline

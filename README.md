@@ -2,10 +2,10 @@
 
 Local-first Apple Silicon macOS app for turning reviewed, speaker-aware podcast transcripts into Dust Wave/ASCII videos.
 
-The next stable release is `1.3.8`, with shared local models for development tools.
+The current stable release is `1.3.8`, with shared local models for development tools.
 See the [release notes](docs/releases/1.3.8.md) for the changes and validation.
-The planned [1.3.8 installer](https://github.com/aindaco1/podcast-visualizer/releases/download/v1.3.8/Podcast-Visualizer-1.3.8-arm64.dmg)
-will be available after the signed release workflow publishes it.
+Download the signed and notarized
+[1.3.8 installer](https://github.com/aindaco1/podcast-visualizer/releases/download/v1.3.8/Podcast-Visualizer-1.3.8-arm64.dmg).
 See [GitHub Releases](https://github.com/aindaco1/podcast-visualizer/releases/latest)
 for the latest published installer.
 The app keeps media, transcripts, review data, and model

@@ -2,7 +2,7 @@
 
 All notable user-facing changes are documented here.
 
-## 1.3.8 — 2026-11-03
+## 1.3.8 — 2026-11-04
 
 - Reuse the installed app's local Parakeet and English alignment models from development commands and development app builds, avoiding another roughly 861 MB model installation. Explicit model-root overrides and standalone checkout downloads remain available.
 - Route the legacy alignment downloader through the verified CLI download path so it reuses existing models and cannot silently recreate a separate checkout copy.
