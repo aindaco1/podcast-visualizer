@@ -2,6 +2,12 @@
 
 All notable user-facing changes are documented here.
 
+## 1.3.8 — 2026-11-03
+
+- Reuse the installed app's local Parakeet and English alignment models from development commands and development app builds, avoiding another roughly 861 MB model installation. Explicit model-root overrides and standalone checkout downloads remain available.
+- Route the legacy alignment downloader through the verified CLI download path so it reuses existing models and cannot silently recreate a separate checkout copy.
+- Keep release-app storage isolation and reject symlinked automatically discovered model roots. Add regression coverage for model selection, offline reuse, and failed-download cleanup.
+
 ## 1.3.7 — 2026-10-21
 
 - Adopt Platform 0.44.0 subprocess capture and cleanup, retaining privacy-safe errors and separate progress streams. Terminate the process group on timeout and stream failure.

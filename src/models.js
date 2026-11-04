@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -12,9 +13,30 @@ const TRACKED_MANIFEST = path.join(
 const TRACKED_ALIGNMENT_MANIFEST = path.join(
   REPOSITORY_ROOT, "resources", "model-manifests", "whisperx-en.json"
 );
-export function resolveExternalModelsRoot(environment = process.env) {
+function isRealDirectory(directory) {
+  try {
+    return fs.lstatSync(directory).isDirectory() && fs.realpathSync(directory) === directory;
+  } catch {
+    return false;
+  }
+}
+
+export function resolveExternalModelsRoot(environment = process.env, {
+  platform = process.platform,
+  homeDirectory = os.homedir(),
+  repositoryRoot = REPOSITORY_ROOT
+} = {}) {
   const configured = environment.PODCAST_VISUALIZER_MODELS_ROOT;
-  if (configured === undefined) return path.join(REPOSITORY_ROOT, "models");
+  if (configured === undefined) {
+    const appModels = path.join(homeDirectory, "Library", "Containers",
+      "com.aindaco.podcast-visualizer", "Data", "Library", "Application Support",
+      "Podcast Visualizer", "Models");
+    if (platform === "darwin" && isRealDirectory(appModels)
+        && isRealDirectory(path.join(appModels, "parakeet-tdt-0.6b-v3"))) {
+      return appModels;
+    }
+    return path.join(repositoryRoot, "models");
+  }
   if (typeof configured !== "string" || !path.isAbsolute(configured) || configured.includes("\0")) {
     throw new CliError("external models root must be an absolute local path", { exitCode: EXIT.usage });
   }

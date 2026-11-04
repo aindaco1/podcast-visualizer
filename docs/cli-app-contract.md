@@ -213,10 +213,19 @@ Release app builds keep imported external models in Podcast Visualizer's
 sandboxed Application Support container. The in-app Models section is the
 supported release path for selecting, verifying, and copying an existing model
 directory there. A development app assembled at
-`.build/macos-app/Podcast Visualizer.app` may reuse an existing verified
-`models/parakeet-tdt-0.6b-v3` installation at the repository root. This
-compatibility lookup is exact and does not scan the home directory; app-owned
-models take precedence, and symlinked model roots are rejected.
+`.build/macos-app/Podcast Visualizer.app` first uses its own populated model
+store, then the installed release app's sandboxed store, then an existing
+`models/parakeet-tdt-0.6b-v3` installation at the repository root. These
+compatibility lookups are exact and do not scan the home directory; symlinked
+model roots are rejected and selected models are verified before use.
+
+The development CLI and alignment download script honor an explicit absolute
+`PODCAST_VISUALIZER_MODELS_ROOT`. Without it, on macOS they reuse the installed
+release app's store when its Parakeet directory exists, falling back to the
+repository's `models/` directory elsewhere. Release app subprocesses continue
+to receive their app-selected root explicitly. Download/import operations use
+the same root and reuse existing verified models rather than making another
+copy.
 
 ## Brand resource
 

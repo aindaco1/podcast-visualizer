@@ -55,8 +55,9 @@ an entry alone does not establish that a version was published.
 
 | Version | Notes and supporting history |
 |---|---|
+| 1.3.8 | [Shared development models and validation](releases/1.3.8.md) |
+| 1.3.7 | [Release and local acceptance history](releases/1.3.7.md) |
 | 1.3.6 | [Release notes and acceptance](releases/1.3.6.md) |
-| 1.3.7 | [Prepared release and local acceptance](releases/1.3.7.md) |
 | 1.3.5 | [Release notes and acceptance](releases/1.3.5.md) |
 | 1.3.4 | [Release notes and acceptance](releases/1.3.4.md) |
 | 1.3.3 | [Release notes and acceptance](releases/1.3.3.md) |

@@ -4,15 +4,24 @@ public enum ModelsRootResolver {
     public static func resolve(
         appOwnedRoot: URL,
         bundleURL: URL,
+        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
         fileManager: FileManager = .default
     ) -> URL {
         let appOwned = appOwnedRoot.standardizedFileURL
         if containsInstalledParakeet(appOwned, fileManager: fileManager) {
             return appOwned
         }
-        if let development = developmentRoot(for: bundleURL),
-           containsInstalledParakeet(development, fileManager: fileManager) {
-            return development
+        if let development = developmentRoot(for: bundleURL) {
+            let installedApp = homeDirectory.appendingPathComponent(
+                "Library/Containers/com.aindaco.podcast-visualizer/Data/Library/Application Support/Podcast Visualizer/Models",
+                isDirectory: true
+            ).standardizedFileURL
+            if containsInstalledParakeet(installedApp, fileManager: fileManager) {
+                return installedApp
+            }
+            if containsInstalledParakeet(development, fileManager: fileManager) {
+                return development
+            }
         }
         return appOwned
     }

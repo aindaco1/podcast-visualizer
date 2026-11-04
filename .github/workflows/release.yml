@@ -28,8 +28,8 @@ jobs:
     environment: release
     env:
       RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-      PREVIOUS_RELEASE_VERSION: "1.3.3"
-      PREVIOUS_RELEASE_ZIP_SHA256: c01ea893f9b33a6ca248f7be4e8680206516e959c9b5adee0624d312c7aef1f4
+      PREVIOUS_RELEASE_VERSION: "1.3.7"
+      PREVIOUS_RELEASE_ZIP_SHA256: 5d0eb4157350da9d2101ac87bf6aac9e94e07b8b564cc8f888db53bd047dfba2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
         with:

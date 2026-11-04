@@ -2,11 +2,12 @@
 
 Local-first Apple Silicon macOS app for turning reviewed, speaker-aware podcast transcripts into Dust Wave/ASCII videos.
 
-The next stable release is `1.3.7`, with the eMudhra TLS trust repair.
-See the [prepared release notes](docs/releases/1.3.7.md) for verification evidence.
-The current public release remains `1.3.6` until publication is approved.
-The planned [1.3.7 installer](https://github.com/aindaco1/podcast-visualizer/releases/download/v1.3.7/Podcast-Visualizer-1.3.7-arm64.dmg)
-will become available when that release is published.
+The next stable release is `1.3.8`, with shared local models for development tools.
+See the [release notes](docs/releases/1.3.8.md) for the changes and validation.
+The planned [1.3.8 installer](https://github.com/aindaco1/podcast-visualizer/releases/download/v1.3.8/Podcast-Visualizer-1.3.8-arm64.dmg)
+will be available after the signed release workflow publishes it.
+See [GitHub Releases](https://github.com/aindaco1/podcast-visualizer/releases/latest)
+for the latest published installer.
 The app keeps media, transcripts, review data, and model
 inputs on the Mac. Editor support for transparent
 outputs is documented in [docs/editor-compatibility.md](docs/editor-compatibility.md),
@@ -58,7 +59,15 @@ never uploaded.
 
 Advanced users working from a source checkout can run the equivalent
 development CLI. The signed app's helper executables intentionally inherit its
-sandbox and must be launched by the app rather than directly from Terminal:
+sandbox and must be launched by the app rather than directly from Terminal.
+
+On macOS, development commands reuse the installed app's existing model store
+at `~/Library/Containers/com.aindaco.podcast-visualizer/Data/Library/Application Support/Podcast Visualizer/Models`
+when it contains Parakeet. Otherwise they use the checkout's `models/` folder.
+Set `PODCAST_VISUALIZER_MODELS_ROOT` to an absolute directory to override this
+choice. The alignment download script uses the same selection and reuses
+verified models without downloading another copy. Each Mac needs its own local
+model installation; model weights do not need to travel with an iCloud checkout.
 
 ```bash
 ./runtime/macos-arm64/bin/node ./scripts/fetch-alignment-model.mjs

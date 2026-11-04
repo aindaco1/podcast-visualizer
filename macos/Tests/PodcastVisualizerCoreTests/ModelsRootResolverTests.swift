@@ -12,7 +12,8 @@ struct ModelsRootResolverTests {
 
         #expect(ModelsRootResolver.resolve(
             appOwnedRoot: fixture.appOwnedModels,
-            bundleURL: fixture.developmentBundle
+            bundleURL: fixture.developmentBundle,
+            homeDirectory: fixture.root
         ) == fixture.developmentModels)
     }
 
@@ -25,7 +26,8 @@ struct ModelsRootResolverTests {
 
         #expect(ModelsRootResolver.resolve(
             appOwnedRoot: fixture.appOwnedModels,
-            bundleURL: fixture.developmentBundle
+            bundleURL: fixture.developmentBundle,
+            homeDirectory: fixture.root
         ) == fixture.appOwnedModels)
     }
 
@@ -38,9 +40,11 @@ struct ModelsRootResolverTests {
             .appendingPathComponent("Applications", isDirectory: true)
             .appendingPathComponent("Podcast Visualizer.app", isDirectory: true)
 
+        try fixture.installParakeet(at: fixture.installedAppModels)
         #expect(ModelsRootResolver.resolve(
             appOwnedRoot: fixture.appOwnedModels,
-            bundleURL: releaseBundle
+            bundleURL: releaseBundle,
+            homeDirectory: fixture.root
         ) == fixture.appOwnedModels)
     }
 
@@ -61,8 +65,42 @@ struct ModelsRootResolverTests {
 
         #expect(ModelsRootResolver.resolve(
             appOwnedRoot: fixture.appOwnedModels,
-            bundleURL: fixture.developmentBundle
+            bundleURL: fixture.developmentBundle,
+            homeDirectory: fixture.root
         ) == fixture.appOwnedModels)
+    }
+
+    @Test("development reuses the installed app before repository models")
+    func installedAppModels() throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.installParakeet(at: fixture.developmentModels)
+        try fixture.installParakeet(at: fixture.installedAppModels)
+        #expect(ModelsRootResolver.resolve(
+            appOwnedRoot: fixture.appOwnedModels,
+            bundleURL: fixture.developmentBundle,
+            homeDirectory: fixture.root
+        ) == fixture.installedAppModels)
+    }
+
+    @Test("development rejects a symlinked installed app store")
+    func installedAppSymlink() throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        try fixture.installParakeet(at: fixture.developmentModels)
+        try FileManager.default.createDirectory(
+            at: fixture.installedAppModels.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try FileManager.default.createSymbolicLink(
+            at: fixture.installedAppModels,
+            withDestinationURL: fixture.developmentModels
+        )
+        #expect(ModelsRootResolver.resolve(
+            appOwnedRoot: fixture.appOwnedModels,
+            bundleURL: fixture.developmentBundle,
+            homeDirectory: fixture.root
+        ) == fixture.developmentModels)
     }
 }
 
@@ -85,6 +123,13 @@ private struct Fixture {
 
     var appOwnedModels: URL {
         root.appendingPathComponent("Application Support/Podcast Visualizer/Models", isDirectory: true)
+    }
+
+    var installedAppModels: URL {
+        root.appendingPathComponent(
+            "Library/Containers/com.aindaco.podcast-visualizer/Data/Library/Application Support/Podcast Visualizer/Models",
+            isDirectory: true
+        )
     }
 
     func installParakeet(at modelsRoot: URL) throws {
