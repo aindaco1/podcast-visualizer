@@ -51,6 +51,11 @@ struct PodcastVisualizerApplication: App {
         WindowGroup("Podcast Visualizer", id: "main") {
             MainWindow(store: store)
                 .frame(minWidth: 900, minHeight: 680)
+                #if SIRI_PREVIEW && os(macOS) && arch(arm64) && compiler(>=6.4) && canImport(AppIntents, _version: 301.2.12.2)
+                .onAppear {
+                    if #available(macOS 27.3, *) { RenderStatusIntent.owner = store }
+                }
+                #endif
         }
         .defaultSize(width: 1040, height: 780)
         .commands {

@@ -9,6 +9,10 @@ final class TranscriptReviewStore {
     private(set) var speakerDefinitions: [ReviewSpeaker] = []
     private(set) var cues: [ReviewCue] = []
     private(set) var checkedCueIDs: Set<ReviewCue.ID> = []
+    #if SIRI_PREVIEW && os(macOS) && arch(arm64) && compiler(>=6.4) && canImport(AppIntents, _version: 301.2.12.2)
+    var requestedCue: ReviewCue.ID?
+    var cueRequest: UInt = 0
+    #endif
     private(set) var editedCueIDs: Set<ReviewCue.ID> = []
     private(set) var recognitionConfidence: ReviewRecognitionConfidence?
     @ObservationIgnored private var cueIndicesByID: [ReviewCue.ID: Int] = [:]
@@ -125,6 +129,9 @@ final class TranscriptReviewStore {
     }
 
     func load(_ workspace: ReviewWorkspace) {
+        #if SIRI_PREVIEW && os(macOS) && arch(arm64) && compiler(>=6.4) && canImport(AppIntents, _version: 301.2.12.2)
+        requestedCue = nil
+        #endif
         self.workspace = workspace
         speakerDefinitions = workspace.speakers
         cues = workspace.cues

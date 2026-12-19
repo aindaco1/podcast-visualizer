@@ -919,11 +919,12 @@ final class AppStore {
         }
     }
 
-    private func exportChapterEdits(format: String, copyToPasteboard: Bool) async {
+    @discardableResult
+    func exportChapterEdits(format: String, copyToPasteboard: Bool) async -> Bool {
         guard chapterReview.hasApproval, !chapterReview.isDirty,
               let project = state.projectURL else {
             chapterReview.statusMessage = "Approve the current chapter draft before export"
-            return
+            return false
         }
         do {
             let execution = try await execute(try commands.exportChapters(
@@ -941,6 +942,7 @@ final class AppStore {
                 chapterReview.statusMessage = "Copied approved YouTube chapters"
             }
             try completeCommand()
+            return true
         } catch is CancellationError {
             chapterReview.statusMessage = "Chapter export cancelled; approval preserved"
             await recordCancellation()
@@ -948,6 +950,7 @@ final class AppStore {
             chapterReview.statusMessage = "Chapter export failed; approval preserved"
             await record(error)
         }
+        return false
     }
 
     private func approveReviewEdits() async {

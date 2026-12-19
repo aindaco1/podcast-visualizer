@@ -92,10 +92,23 @@ struct TranscriptReviewView: View {
                                         : nil
                                 )
                                 .id(cue.id)
+                                #if SIRI_PREVIEW && os(macOS) && arch(arm64) && compiler(>=6.4) && canImport(AppIntents, _version: 301.2.12.2)
+                                .overlay {
+                                    if review.requestedCue == cue.id {
+                                        RoundedRectangle(cornerRadius: 10).stroke(.tint, lineWidth: 2)
+                                            .allowsHitTesting(false)
+                                    }
+                                }
+                                #endif
                             }
                         }
                         .padding(18)
                     }
+                    #if SIRI_PREVIEW && os(macOS) && arch(arm64) && compiler(>=6.4) && canImport(AppIntents, _version: 301.2.12.2)
+                    .onChange(of: review.cueRequest, initial: true) { _, _ in
+                        if let id = review.requestedCue { proxy.scrollTo(id, anchor: .center) }
+                    }
+                    #endif
                     .onChange(of: review.currentMatch?.id) { _, _ in
                         guard let cueID = review.currentMatch?.cueID else { return }
                         withAnimation(.easeInOut(duration: 0.18)) {
