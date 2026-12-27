@@ -16,11 +16,25 @@ jobs:
   core:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
         with:
           persist-credentials: false
           submodules: recursive
+          fetch-depth: 2
+      - name: Identify documentation changes on the tested tree
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Unavailable history and multi-commit pushes keep both toolchains.
+          if [[ -n "$BASE" && "$BASE" == "$(git rev-parse HEAD^1)" ]] &&
+             git diff --quiet --no-renames --ignore-submodules=none "$BASE" HEAD -- . \
+               ':!README.md' ':!CHANGELOG.md' ':!docs/*.md'; then
+            echo 'docs_only=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Verify shared desktop dependency contract
         run: node shared/dust-wave-platform/scripts/check-desktop-consumer.mjs
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0, Node 24
@@ -42,6 +56,9 @@ jobs:
       - run: uv run --directory alignment-runner --python 3.13 pytest
 
   macos:
+    # Every main revision needs its own attested app, including documentation.
+    needs: core
+    if: "!cancelled() && (github.event_name == 'push' || needs.core.outputs.docs_only != 'true')"
     name: Swift tests and arm64 builds
     runs-on: macos-15
     timeout-minutes: 30
@@ -110,6 +127,8 @@ jobs:
   # releases on the pinned stable toolchain until the
   # signed-app beta/RC matrix in docs/testing/macos-27-readiness.md passes.
   xcode-27-compatibility:
+    needs: core
+    if: "!cancelled() && needs.core.outputs.docs_only != 'true'"
     name: Xcode 27 compatibility (preview)
     runs-on: xcode-27
     continue-on-error: true

@@ -70,6 +70,8 @@ test("keeps stable macOS validation required and Xcode 27 preview advisory", asy
     read("docs/testing/macos-27-readiness.md")
   ]);
 
+  assert.match(ci, /macos:[\s\S]*?needs: core\s+if: "!cancelled\(\) && \(github.event_name == 'push' \|\| needs.core.outputs.docs_only != 'true'\)"/);
+  assert.match(ci, /xcode-27-compatibility:\s+needs: core\s+if: "!cancelled\(\) && needs.core.outputs.docs_only != 'true'"/);
   assert.match(ci, /name: Swift tests and arm64 builds\s+runs-on: macos-15/);
   assert.match(ci, /xcode-select --switch \/Applications\/Xcode_26\.3\.app/);
   assert.match(ci, /name: Xcode 27 compatibility \(preview\)\s+runs-on: xcode-27\s+continue-on-error: true/);
